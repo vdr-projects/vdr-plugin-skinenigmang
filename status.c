@@ -93,6 +93,7 @@ void cEnigmaStatus::OsdItem(const char * /* Text */, int /* ItemIndex */)
 void cEnigmaStatus::UpdateActiveTimers(void)
 {
   mTimers.Clear();
+  std::unordered_set<std::string> recording;
 #if VDRVERSNUM >= 20301
   LOCK_TIMERS_READ
   for (const cTimer * tim = Timers->First(); tim; tim = Timers->Next(tim)) {
@@ -100,6 +101,9 @@ void cEnigmaStatus::UpdateActiveTimers(void)
   Timers.IncBeingEdited();
   for (cTimer * tim = Timers.First(); tim; tim = Timers.Next(tim)) {
 #endif
+    if (tim->Recording() && tim->Channel())
+      recording.insert((std::string)tim->Channel()->GetChannelID().ToString());
+
     if (tim->HasFlags(tfActive)) {
       int i = 0;
       cTimer dummy;
@@ -126,6 +130,18 @@ void cEnigmaStatus::UpdateActiveTimers(void)
 #if VDRVERSNUM < 20301
   Timers.DecBeingEdited();
 #endif
+  {
+    cMutexLock lock(&mRecordingChannelsMutex);
+    mRecordingChannels.swap(recording);
+  }
   mTimers.Sort();
+}
+
+bool ChannelHasTimerRecording(const cChannel *Channel)
+{
+  if (!Channel)
+    return false;
+  cMutexLock lock(&EnigmaStatus.mRecordingChannelsMutex);
+  return EnigmaStatus.mRecordingChannels.count((std::string)Channel->GetChannelID().ToString()) > 0;
 }
 // vim:et:sw=2:ts=2:

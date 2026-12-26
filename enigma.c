@@ -4200,17 +4200,10 @@ void cSkinEnigmaDisplayMessage::Flush(void)
 
 bool cSkinEnigmaBaseOsd::HasChannelTimerRecording(const cChannel *Channel)
 {
-  // try to find current channel from timers
-#if VDRVERSNUM >= 20301
-  LOCK_TIMERS_READ
-  for (const cTimer *t = Timers->First(); t; t = Timers->Next(t)) {
-#else
-  for (cTimer *t = Timers.First(); t; t = Timers.Next(t)) {
-#endif
-    if ((t->Channel() == Channel) && t->Recording())
-      return true;
-  }
-  return false;
+  // No Timer lock here: VDR already holds the Channel lock when
+  // SetChannel() calls this, and Timers must be locked before Channels.
+  // Read the cache that UpdateActiveTimers() maintains instead.
+  return ChannelHasTimerRecording(Channel);
 }
 
 int cSkinEnigmaBaseOsd::DrawStatusSymbols(int /* x0 */, int xs, int top, int bottom, const cChannel *Channel /* = NULL */)

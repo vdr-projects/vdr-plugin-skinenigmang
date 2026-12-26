@@ -10,6 +10,9 @@
 
 #include "common.h"
 
+#include <string>
+#include <unordered_set>
+#include <vdr/thread.h>
 #include <vdr/status.h>
 
 extern const char *ReplayNames[7];
@@ -57,6 +60,8 @@ public:
 
   void UpdateActiveTimers(void);
   cList<tTimer> mTimers;
+  cMutex mRecordingChannelsMutex;
+  std::unordered_set<std::string> mRecordingChannels;
 
 private:
   eReplayMode mReplayMode;
@@ -84,6 +89,8 @@ public:
 };
 
 extern cEnigmaStatus EnigmaStatus;
+
+bool ChannelHasTimerRecording(const cChannel *Channel);
 
 #endif // __SKINENIGMA_STATUS_H
 // vim:et:sw=2:ts=2:
