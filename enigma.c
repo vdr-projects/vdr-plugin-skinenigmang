@@ -1671,19 +1671,15 @@ cSkinEnigmaDisplayMenu::~cSkinEnigmaDisplayMenu()
 void cSkinEnigmaDisplayMenu::SetTabs(int Tab1, int Tab2, int Tab3, int Tab4, int Tab5)
 {
   int w = pFontList->Width('0');
+  // Since VDR 2.7.x a negative value is a column width in pixels,
+  // a positive value is a column width in characters.
+  int colw[MaxTabs] = { 0, Tab1, Tab2, Tab3, Tab4, Tab5 };
   mytabs[0] = 0;
-  mytabs[1] = Tab1 ? mytabs[0] + Tab1 : 0;
-  mytabs[2] = Tab2 ? mytabs[1] + Tab2 : 0;
-  mytabs[3] = Tab3 ? mytabs[2] + Tab3 : 0;
-  mytabs[4] = Tab4 ? mytabs[3] + Tab4 : 0;
-  mytabs[5] = Tab5 ? mytabs[4] + Tab5 : 0;
-  if (Tab2) {
-    for (int i = 1; i < MaxTabs; i++)
-      mytabs[i] *= w;//XXX average character width of font used for items - see also skincurses.c!!!
-  } else if (Tab1) {
+  for (int i = 1; i < MaxTabs; i++)
+    mytabs[i] = colw[i] ? mytabs[i - 1] + (colw[i] < 0 ? -colw[i] : colw[i] * w) : 0;
+  if (!Tab2 && Tab1) {
     int temp1 = mytabs[0] + (int)(0.7 * ((fShowInfo ? xBodyRight : xInfoRight)  - xBodyLeft));
-    int temp2 = mytabs[1] * w;
-    mytabs[1] = std::min(temp1, temp2);
+    mytabs[1] = std::min(temp1, mytabs[1]);
   }
 }
 
